@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Host Monitor</title>
+</head>
+<body>
+    <h1>Host Monitor</h1>
+    <pre id="out">loading…</pre>
+
+    <script>
+        async function refresh() {
+            const out = document.getElementById("out");
+            try {
+                const d = await (await fetch("/api/sysinfo", { cache: "no-store" })).json();
+                out.textContent =
+                "host:    " + d.hostname + "\n" +
+                "cpu:     " + d.cpu_percent.toFixed(1) + "%\n" +
+                "memory:  " + Math.round(d.mem_used_kb / 1024) + " / " + Math.round(d.mem_total_kb / 1024) + " MiB\n" +
+                "uptime:  " + Math.floor(d.uptime_secs) + " s\n" +
+                "load:    " + d.load.map(x => x.toFixed(2)).join(" ");
+            } catch (err) {
+                out.textContent = "error: " + err.message;
+            }
+        }
+
+        refresh();
+        setInterval(refresh, 1000);
+    </script>
+</body>
+</html>

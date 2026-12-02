@@ -1,0 +1,13 @@
+[package]
+name = "dockless"
+version = "0.1.0"
+edition = "2024"
+authors = ["normfalldev@pm.me"]
+license = "MIT"
+
+[dependencies]
+log = "0.4.34"
+edge-http = "0.8.0"
+edge-nal = "0.7.0"
+embedded-io-async = "0.7.0"
+dockless-macros = { path = "../dockless-macros" }

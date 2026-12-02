@@ -1,0 +1,4 @@
+# NOTE: log targets use the crate *identifier* (underscores), not the package
+# name. `configuration-portal` (hyphen) never matches anything.
+[env]
+RUST_LOG="configuration_portal=debug,info"

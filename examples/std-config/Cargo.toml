@@ -1,0 +1,24 @@
+[package]
+name = "std-config"
+version = "0.1.0"
+edition = "2024"
+authors = ["normfalldev@pm.me"]
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1.0.104"
+env_logger = "0.11.11"
+log = "0.4.35"
+
+futures-lite = "2.6.1"
+embassy-time = { version = "0.5", features = ["std", "generic-queue-64"] }
+edge-nal-std = "0.7.0"
+edge-nal = "0.7.0"
+
+fastrand = "2.5.0"
+hmac-sha256 = "1.1.15"
+
+serde = { version = "1.0.229", features = ["serde_derive"]}
+nodule-portal = { path = "../../portal/nodule-portal", features = ["alloc"] }
+dockless = { path = "../../dockless" }

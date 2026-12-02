@@ -1,0 +1,19 @@
+[package]
+name = "std-sysusage"
+version = "0.1.0"
+edition = "2021"
+authors = ["normfalldev@pm.me"]
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1.0.104"
+env_logger = "0.11.11"
+log = "0.4.35"
+
+futures-lite = "2.6.1"
+embassy-time = { version = "0.5", features = ["std", "generic-queue-64"] }
+edge-nal-std = "0.7.0"
+edge-nal = "0.7.0"
+
+dockless = { path = "../../dockless" }

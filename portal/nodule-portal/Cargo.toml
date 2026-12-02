@@ -1,0 +1,21 @@
+[package]
+name = "nodule-portal"
+version = "0.1.0"
+edition = "2024"
+authors = ["normfalldev@pm.me"]
+license = "MIT"
+
+[features]
+default = []
+alloc = []
+
+[dependencies]
+heapless = "0.9.3"
+log = "0.4.34"
+serde = { version = "1", default-features = false, features = ["derive"] }
+serde-json-core = "0.7.0"
+const_format = "0.2.36"
+dockless = { path = '../../dockless' }
+nodule-portal-macros = { path = '../nodule-portal-macros' }
+base64 = { version = "0.23.1", default-features = false }
+hmac-sha256 = "1.1.15"

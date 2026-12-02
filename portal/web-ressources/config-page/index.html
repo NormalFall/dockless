@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuration</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-config-section="__CONFIG_SECTION__">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img class="brand-logo" src="/icon.svg" alt="Rust" />
+      <span class="crumb">configuration-portal</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="crate">
+        <div class="crate-meta">
+          <div class="crate-name">configuration</div>
+          <div class="crate-version">portal</div>
+        </div>
+      </div>
+
+      <h3 class="side-heading">Sections</h3>
+      <nav id="section-nav" class="side-nav" aria-label="Config sections"></nav>
+    </aside>
+
+    <main class="content">
+      <div class="content-head">
+        <h1>Configuration</h1>
+      </div>
+
+      <form id="config-form" class="doc-body" novalidate>
+        <div id="fields"></div>
+        <div class="actions">
+          <button type="submit">Save</button>
+          <p id="status" role="status"></p>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+[package]
+name = "dockless-macros"
+version = "0.1.0"
+edition = "2024"
+authors = ["normfalldev@pm.me"]
+license = "MIT"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = "3.0.6"
+walkdir = "2"
