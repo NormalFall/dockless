@@ -7,9 +7,12 @@ use log::info;
 
 use edge_nal::TcpBind;
 
+use nodule_portal::{
+    ConfigsRoot, DataLayoutConfig, PageHandle,
+    auth::AuthManager,
+    webserver::{Config, Server},
+};
 use serde::{Deserialize, Serialize};
-use dockless::{Config, FileNotFoundBehavior, Server};
-use nodule_portal::{ConfigsRoot, DataLayoutConfig, PageHandle, auth::AuthManager};
 
 /// Example password. `AuthState::default` stores only its SHA-256 hash.
 const AUTH_PASSWORD: &str = "1234";
@@ -23,7 +26,7 @@ fn main() {
 }
 
 pub async fn run(server: &mut Server<2048>) -> Result<(), anyhow::Error> {
-    let config = Config::new().with_file_not_found_behavior(FileNotFoundBehavior::Nothing);
+    let config = Config::new();
 
     let addr = "0.0.0.0:8881";
 

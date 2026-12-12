@@ -1165,7 +1165,6 @@ name = "esp32-config"
 version = "0.1.0"
 dependencies = [
  "critical-section",
- "dockless",
  "edge-captive",
  "edge-dhcp",
  "edge-nal",

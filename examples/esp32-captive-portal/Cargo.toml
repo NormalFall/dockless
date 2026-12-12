@@ -55,7 +55,6 @@ edge-nal-embassy = "0.9.1"
 edge-dhcp = "0.8.1"
 
 nodule-portal = { path = "../../portal/nodule-portal", features = ["alloc"] }
-dockless = { path = "../../dockless" }
 serde = { version = "1.0.229", default-features = false, features = ["serde_derive", "alloc"] }
 
 edge-captive = "0.8.1"

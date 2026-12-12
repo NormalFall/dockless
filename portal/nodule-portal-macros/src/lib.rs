@@ -236,15 +236,15 @@ fn configs_root_impl(ast: &DeriveInput) -> syn::Result<TokenStream2> {
 
     // Build the route list type and its value in lockstep. Each section
     // contributes a GET (load) route followed by a POST (save) route.
-    let mut route_ty = quote! { ::dockless::router::NoRoute };
+    let mut route_ty = quote! { ::nodule_portal::webserver::router::NoRoute };
     let mut route_val = quote! {
-        ::dockless::router::ApiRouterBuilder::new().with_state(state)
+        ::nodule_portal::webserver::router::ApiRouterBuilder::new().with_state(state)
     };
 
     route_ty = quote! {
-        ::dockless::router::Route<
+        ::nodule_portal::webserver::router::Route<
             ::nodule_portal::auth::AuthWrapper<#state_ty, #auth_ty, ::nodule_portal::filegen::ValidAPI>,
-            ::dockless::router::Route<
+            ::nodule_portal::webserver::router::Route<
                 ::nodule_portal::auth::PasswordAuthHandler<#state_ty, #auth_ty>,
                 #route_ty
             >
@@ -255,13 +255,13 @@ fn configs_root_impl(ast: &DeriveInput) -> syn::Result<TokenStream2> {
     route_val = quote! {
         #route_val
         .route(
-            ::dockless::Method::Post,
+            ::nodule_portal::webserver::Method::Post,
             "/api/login",
             ::nodule_portal::auth::PasswordAuthHandler::<#state_ty, #auth_ty>::new(),
         )
         // Here 403 defines expired. If the response is 200 then it is valid
         .route(
-            ::dockless::Method::Get,
+            ::nodule_portal::webserver::Method::Get,
             "/api/validate_token",
             ::nodule_portal::auth::AuthWrapper::<#state_ty, #auth_ty, ::nodule_portal::filegen::ValidAPI>::new(::nodule_portal::filegen::ValidAPI {}),
         )
@@ -302,9 +302,9 @@ fn configs_root_impl(ast: &DeriveInput) -> syn::Result<TokenStream2> {
         let update_path = format!("/api/update/{id}");
 
         route_ty = quote! {
-            ::dockless::router::Route<
+            ::nodule_portal::webserver::router::Route<
                 ::nodule_portal::auth::AuthWrapper::<#state_ty, #auth_ty, ::nodule_portal::filegen::ConfigChange<#ty>>,
-                ::dockless::router::Route<
+                ::nodule_portal::webserver::router::Route<
                     ::nodule_portal::auth::AuthWrapper::<#state_ty, #auth_ty, ::nodule_portal::filegen::LoadConfig<#ty>>,
                     #route_ty
                 >
@@ -313,12 +313,12 @@ fn configs_root_impl(ast: &DeriveInput) -> syn::Result<TokenStream2> {
         route_val = quote! {
             #route_val
                 .route(
-                    ::dockless::Method::Get,
+                    ::nodule_portal::webserver::Method::Get,
                     #config_path,
                     ::nodule_portal::auth::AuthWrapper::<_, #auth_ty, _>::new(::nodule_portal::filegen::LoadConfig::<#ty>::new()),
                 )
                 .route(
-                    ::dockless::Method::Post,
+                    ::nodule_portal::webserver::Method::Post,
                     #update_path,
                     ::nodule_portal::auth::AuthWrapper::<_, #auth_ty, _>::new(::nodule_portal::filegen::ConfigChange::<#ty>::new()),
                 )
@@ -368,7 +368,7 @@ fn configs_root_impl(ast: &DeriveInput) -> syn::Result<TokenStream2> {
         // Create a redirect for root directory
         if index == 0 {
             route_ty = quote! {
-                ::dockless::router::Route<
+                ::nodule_portal::webserver::router::Route<
                     ::nodule_portal::filegen::RootRedirect<#state_ty, #auth_ty>,
                     #route_ty
                 >
@@ -376,7 +376,7 @@ fn configs_root_impl(ast: &DeriveInput) -> syn::Result<TokenStream2> {
             route_val = quote! {
                 #route_val
                     .route(
-                        ::dockless::Method::Get,
+                        ::nodule_portal::webserver::Method::Get,
                         "/",
                         ::nodule_portal::filegen::RootRedirect::new(#file_key),
                     )
@@ -397,14 +397,14 @@ fn configs_root_impl(ast: &DeriveInput) -> syn::Result<TokenStream2> {
         impl #impl_generics ::nodule_portal::filegen::ConfigsRoot<#state_ty> for #name #ty_generics #where_clause {
             type Routes = #route_ty;
 
-            fn file_table() -> ::dockless::filemanager::FileTable {
+            fn file_table() -> ::nodule_portal::webserver::filemanager::FileTable {
                 static LAYOUT: &[u8] = #layout.as_bytes();
                 #(#page_consts)*
                 static TABLE: &[(&str, &[u8])] = &[#(#table),*];
-                ::dockless::filemanager::FileTable::new(TABLE)
+                ::nodule_portal::webserver::filemanager::FileTable::new(TABLE)
             }
 
-            fn router(state: #state_ty) -> ::dockless::router::ApiRouterBuilder<#state_ty, Self::Routes> {
+            fn router(state: #state_ty) -> ::nodule_portal::webserver::router::ApiRouterBuilder<#state_ty, Self::Routes> {
                 #route_val
             }
         }

@@ -3,6 +3,8 @@
 
 pub mod auth;
 pub mod filegen;
+/// Full re-export of dockless
+pub mod webserver;
 
 pub use filegen::{
     ConfigsRoot, DataLayoutConfig, SecretStr, PageHandle, APP_JS, ICON_SVG, INDEX_HTML,

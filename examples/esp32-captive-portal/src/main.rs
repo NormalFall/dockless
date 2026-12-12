@@ -28,7 +28,7 @@ use embassy_net::{Ipv4Cidr, Runner, Stack, StackResources, StaticConfigV4};
 use edge_nal::TcpBind;
 use edge_nal_embassy::{Tcp, TcpBuffers, Udp, UdpBuffers};
 
-use dockless::{Config, Server};
+use nodule_portal::webserver::{Config, Server};
 use nodule_portal::{ConfigsRoot, DataLayoutConfig, PageHandle, SecretStr};
 use serde::{Deserialize, Serialize};
 
@@ -72,11 +72,10 @@ async fn main(spawner: Spawner) -> ! {
             .with_ssid(Ssid::try_from("CaptivePortal").unwrap())
             // .with_password("HelloWorld".to_string())
             .with_authentication(esp_radio::wifi::AuthenticationMethodConfig::Open)
-            .with_ssid_hidden(false)
+            .with_ssid_hidden(false),
     );
 
-    let controller_config = ControllerConfig::default()
-        .with_initial_config(initial_config);
+    let controller_config = ControllerConfig::default().with_initial_config(initial_config);
     let mut wifi_controller =
         esp_radio::wifi::WifiController::new(peripherals.WIFI, controller_config)
             .expect("Failed to initialize Wi-Fi controller");
@@ -116,8 +115,9 @@ async fn main(spawner: Spawner) -> ! {
     spawner.spawn(run_dhcp(ap_stack).unwrap());
     spawner.spawn(captive_portal(portal_socket).unwrap());
 
-    let server_config =
-        Config::new().with_file_not_found_behavior(dockless::FileNotFoundBehavior::Redirect("http://192.168.2.1/login.html"));
+    let server_config = Config::new().with_file_not_found_behavior(
+        nodule_portal::webserver::FileNotFoundBehavior::Redirect("http://192.168.2.1/login.html"),
+    );
     let mut server = Server::<2048>::new();
 
     loop {

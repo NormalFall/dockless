@@ -757,7 +757,6 @@ name = "std-config"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "dockless",
  "edge-nal",
  "edge-nal-std",
  "embassy-time",

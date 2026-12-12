@@ -21,4 +21,3 @@ hmac-sha256 = "1.1.15"
 
 serde = { version = "1.0.229", features = ["serde_derive"]}
 nodule-portal = { path = "../../portal/nodule-portal", features = ["alloc"] }
-dockless = { path = "../../dockless" }
