@@ -6,6 +6,8 @@
 
 # Nodule-Portal
  * Make crate self-contained.
+ * Stop forcing JWT. Use a more generic Auth handler
+ * Use embassy-crypto for the hmac and sha265
  * Make auth respect more the RFC specs
  * Inject HTML to display status
  * AuthManager validate token use Result
@@ -13,12 +15,11 @@
  * Finish restriction macro support
  * Improve password restriction(delete field data on first click)
  * use heapless instead of raw buffers(auth)
- * Make payload a trait type(https://github.com/rust-lang/rust/issues/29661)
 ## Extra configs
  * CSS macro
  * Icon macro
  * Title macro
- * Field abel macro
+ * Field label macro
 
 # Examples
  * raspberry pi pico example
