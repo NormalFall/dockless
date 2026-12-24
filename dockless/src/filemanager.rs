@@ -1,19 +1,42 @@
 pub use dockless_macros::mk_webserver_table;
 
+type Entry = (&'static str, &'static [u8]);
+
+/// Maximum number of static tables that can be combined in one [`FileTable`].
+pub const MAX_TABLES: usize = 4;
+
+#[derive(Clone, Copy)]
 pub struct FileTable {
-    table: &'static [(&'static str, &'static [u8])],
+    tables: [&'static [Entry]; MAX_TABLES],
+    len: usize,
 }
 
 impl FileTable {
-    pub fn new(table: &'static [(&'static str, &'static [u8])]) -> Self {
-        Self { table }
+    const EMPTY_TABLE: &'static [Entry] = &[];
+
+    pub const fn new(table: &'static [Entry]) -> Self {
+        let mut tables = [Self::EMPTY_TABLE; MAX_TABLES];
+        tables[0] = table;
+        Self { tables, len: 1 }
+    }
+
+    /// Adds another static table to lookup after the existing ones.
+    ///
+    /// When multiple tables contain the same path, the first table wins.
+    pub const fn merge(mut self, other: &'static [Entry]) -> Self {
+        assert!(self.len < MAX_TABLES, "too many merged FileTables");
+        self.tables[self.len] = other;
+        self.len += 1;
+        self
     }
 
     pub fn get_path(&self, path: &str) -> Option<&'static [u8]> {
-        self.table
-            .binary_search_by_key(&path, |&(k, _)| k)
-            .ok()
-            .map(|i| self.table[i].1)
+        self.tables[..self.len].iter().find_map(|table| {
+            table
+                .binary_search_by_key(&path, |&(key, _)| key)
+                .ok()
+                .map(|i| table[i].1)
+        })
     }
 }
 
