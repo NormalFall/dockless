@@ -1,14 +1,15 @@
 #![no_std]
 
-use edge_http::io::server::DefaultServer;
-
-use crate::handler::HttpHandler;
 pub mod filemanager;
 mod handler;
 pub mod router;
+pub mod rules;
 
 pub use crate::handler::{ApiConnection, Header, MAX_HEADERS};
+use crate::{handler::HttpHandler, rules::Rule};
+
 pub use edge_http::Method;
+use edge_http::io::server::DefaultServer;
 
 pub struct Server<const B: usize = 1024> {
     httpserver: DefaultServer,
@@ -41,14 +42,12 @@ impl<const B: usize> Server<B> {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Config {
-    pub(crate) file_not_found_behavior: FileNotFoundBehavior,
+    pub(crate) rules: &'static [Rule],
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self {
-            file_not_found_behavior: Default::default(),
-        }
+        Self { rules: &[] }
     }
 }
 
@@ -57,16 +56,8 @@ impl Config {
         Self::default()
     }
 
-    pub fn with_file_not_found_behavior(mut self, behavior: FileNotFoundBehavior) -> Self {
-        self.file_not_found_behavior = behavior;
+    pub fn with_rules(mut self, rules: &'static [Rule]) -> Self {
+        self.rules = rules;
         self
     }
-}
-
-#[derive(Debug, Clone, Copy, Default)]
-pub enum FileNotFoundBehavior {
-    #[default]
-    Nothing,
-    ServeFile(&'static str),
-    Redirect(&'static str),
 }

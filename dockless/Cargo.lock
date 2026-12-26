@@ -34,6 +34,7 @@ dependencies = [
  "edge-http",
  "edge-nal",
  "embedded-io-async",
+ "heapless-wildcard",
  "log",
 ]
 
@@ -195,6 +196,12 @@ dependencies = [
  "hash32",
  "stable_deref_trait",
 ]
+
+[[package]]
+name = "heapless-wildcard"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e4ef589578d07f7a671d319493518c54f7d2d37bb67e7cbc8c5c89726f12fb2b"
 
 [[package]]
 name = "httparse"

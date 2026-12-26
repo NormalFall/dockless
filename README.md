@@ -44,7 +44,12 @@ nodule-portal = { git = "https://github.com/NormalFall/dockless" }
 ### Basic HTTP Server
 
 ```rust
-use dockless::{filemanager::mk_webserver_table, router::ApiRouterBuilder, Method, Server};
+use dockless::{
+    filemanager::mk_webserver_table,
+    router::ApiRouterBuilder,
+    rules::{FallbackType, Rule, RuleType},
+    Config, Method, Server,
+};
 
 // Embed static files from your www directory at compile time
 let files = mk_webserver_table!("./www");
@@ -52,6 +57,14 @@ let files = mk_webserver_table!("./www");
 // Set up API routes
 let router = ApiRouterBuilder::new()
     .route(Method::Get, "/api/hello", HelloHandler);
+
+// Fall back to serving the index for paths that match no file or API route
+let config = Config::new().with_rules(const {
+    &[Rule::new(
+        "*",
+        RuleType::Fallback(FallbackType::Serve("/")),
+    )]
+});
 
 // Run the server
 let mut server = Server::<1024>::new();
@@ -111,7 +124,7 @@ cargo run
 - Async request handling
 - Static file serving from compiled assets
 - API routing with custom handlers
-- Configurable 404 behavior (nothing, serve file, or redirect)
+- Wildcard-matched fallback rules (serve a file or redirect; 404 if nothing matches)
 - Header management for responses
 
 ### Configuration Portal (`nodule-portal`)

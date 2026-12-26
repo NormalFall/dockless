@@ -7,7 +7,8 @@ use edge_nal::TcpBind;
 use dockless::{
     filemanager::mk_webserver_table,
     router::{ApiRouterBuilder, Handler},
-    ApiConnection, Config, FileNotFoundBehavior, Header, Method, Server,
+    ApiConnection, Config, Header, Method, Server,
+    rules::{FallbackType, Rule, RuleType},
 };
 
 /// Per-server application state.
@@ -37,7 +38,12 @@ fn main() {
 }
 
 pub async fn run(server: &mut Server<1024>) -> Result<(), anyhow::Error> {
-    let config = Config::new().with_file_not_found_behavior(FileNotFoundBehavior::ServeFile("/"));
+    let config = Config::new().with_rules(const {
+        &[Rule::new(
+            "*",
+            RuleType::Fallback(FallbackType::Serve("/")),
+        )]
+    });
     let file_table = mk_webserver_table!("./www", index_fallback = true);
 
     let router = ApiRouterBuilder::new()

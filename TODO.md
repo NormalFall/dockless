@@ -1,5 +1,4 @@
 # Dockless
- * Flexible rules. Regex based rules
  * Clean header management for responses(API)
  * Make split crate into features
 

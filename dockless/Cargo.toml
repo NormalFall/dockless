@@ -11,3 +11,4 @@ edge-http = "0.8.0"
 edge-nal = "0.7.0"
 embedded-io-async = "0.7.0"
 dockless-macros = { path = "../dockless-macros" }
+heapless-wildcard = { version = "0.1.0", default-features = false }

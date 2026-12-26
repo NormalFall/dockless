@@ -28,7 +28,10 @@ use embassy_net::{Ipv4Cidr, Runner, Stack, StackResources, StaticConfigV4};
 use edge_nal::TcpBind;
 use edge_nal_embassy::{Tcp, TcpBuffers, Udp, UdpBuffers};
 
-use nodule_portal::webserver::{Config, Server};
+use nodule_portal::webserver::{
+    Config, Server,
+    rules::{FallbackType, Rule, RuleType},
+};
 use nodule_portal::{ConfigsRoot, DataLayoutConfig, PageHandle, SecretStr};
 use serde::{Deserialize, Serialize};
 
@@ -115,9 +118,12 @@ async fn main(spawner: Spawner) -> ! {
     spawner.spawn(run_dhcp(ap_stack).unwrap());
     spawner.spawn(captive_portal(portal_socket).unwrap());
 
-    let server_config = Config::new().with_file_not_found_behavior(
-        nodule_portal::webserver::FileNotFoundBehavior::Redirect("http://192.168.2.1/login.html"),
-    );
+    let server_config = Config::new().with_rules(const {
+        &[Rule::new(
+            "*",
+            RuleType::Fallback(FallbackType::Redirect("http://192.168.2.1/login.html")),
+        )]
+    });
     let mut server = Server::<2048>::new();
 
     loop {

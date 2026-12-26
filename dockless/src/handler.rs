@@ -1,16 +1,16 @@
 use core::fmt::{Debug, Display};
 
 use edge_http::{
+    Method,
     io::{
         Error,
         server::{Connection, Handler},
     },
-    Method,
 };
 use edge_nal::TcpSplit;
 use embedded_io_async::{Read, Write};
 
-use log::{debug, error};
+use log::{debug, error, warn};
 
 use crate::{
     filemanager::{FileTable, get_mime},
@@ -55,18 +55,21 @@ impl<S, R: RouteSource<S>, const B: usize> Handler for HttpHandler<S, R, B> {
         let headers = conn.headers()?;
         let method = headers.method;
         let (path, params) = split_target(headers.path);
-        debug!("Incoming request: {} {} path={} params={}", method, path, path, params.raw);
+        debug!(
+            "Incoming request: {} {} path={} params={}",
+            method, path, path, params.raw
+        );
 
         debug!("Routing to file handler");
         if handle_file_request(self, conn).await? {
-            return Ok(())
+            return Ok(());
         }
 
         debug!("Filehandler got no results. Routing to API handler");
         if handle_api_request(self, conn).await? {
-            return Ok(())
+            return Ok(());
         }
-        
+
         debug!("API handler got no results. Routing to fallback");
         handle_not_found(self, conn).await
     }
@@ -100,7 +103,12 @@ where
     } else {
         get_mime(extension(path))
     };
-    debug!("Serving static file: {} ({} bytes, MIME: {})", file, page_data.len(), mime);
+    debug!(
+        "Serving static file: {} ({} bytes, MIME: {})",
+        file,
+        page_data.len(),
+        mime
+    );
 
     conn.initiate_response(200, Some("OK"), &[("Content-Type", mime)])
         .await?;
@@ -117,19 +125,33 @@ where
     T: Read + Write + TcpSplit,
     R: RouteSource<S>,
 {
-    use crate::FileNotFoundBehavior;
+    let routing_rule = {
+        let headers = match conn.headers() {
+            Ok(h) => h,
+            Err(e) => {
+                warn!("Failed to get fallback path: {:?}", e);
+                conn.initiate_response(404, Some("Not Found"), &[]).await?;
+                return Ok(());
+            }
+        };
 
-    let server_path = match &handler.config.file_not_found_behavior {
-        FileNotFoundBehavior::Nothing => {
-            conn.initiate_response(404, Some("Not Found"), &[]).await?;
-            return Ok(());
-        }
-        FileNotFoundBehavior::Redirect(path) => {
-            conn.initiate_response(302, Some("Found"), &[("Location", path)])
+        let (path, _) = split_target(headers.path);
+
+        crate::rules::get_match_rule(path, handler.config.rules)
+    };
+
+    let Some(crate::rules::RuleType::Fallback(fallback_type)) = routing_rule else {
+        conn.initiate_response(404, Some("Not Found"), &[]).await?;
+        return Ok(());
+    };
+
+    let server_path = match fallback_type {
+        crate::rules::FallbackType::Redirect(p) => {
+            conn.initiate_response(302, Some("Found"), &[("Location", p)])
                 .await?;
             return Ok(());
         }
-        FileNotFoundBehavior::ServeFile(s_path) => s_path,
+        crate::rules::FallbackType::Serve(p) => p,
     };
 
     let serve_file = server_path.strip_prefix('/').unwrap_or(server_path);
@@ -139,7 +161,7 @@ where
         None => {
             conn.initiate_response(404, Some("Not Found"), &[]).await?;
             return Ok(());
-        },
+        }
     };
 
     let mime: &str = if server_path.ends_with("/") {
@@ -147,12 +169,16 @@ where
     } else {
         get_mime(extension(server_path))
     };
-    debug!("Serving static file: {} ({} bytes, MIME: {})", serve_file, page_data.len(), mime);
+    debug!(
+        "Serving static file: {} ({} bytes, MIME: {})",
+        serve_file,
+        page_data.len(),
+        mime
+    );
 
     conn.initiate_response(200, Some("OK"), &[("Content-Type", mime)])
         .await?;
     conn.write_all(page_data).await?;
-
 
     Ok(())
 }
@@ -168,7 +194,10 @@ where
     let content_length = conn.headers()?.headers.content_len().unwrap_or(0) as usize;
 
     if content_length > B {
-        error!("API request rejected: body too large ({} > {} bytes)", content_length, B);
+        error!(
+            "API request rejected: body too large ({} > {} bytes)",
+            content_length, B
+        );
         conn.initiate_response(500, Some("BODY_TOO_BIG"), &[])
             .await?;
         return Ok(true);
@@ -194,8 +223,10 @@ where
     }
 
     if filled != content_length {
-        error!("Incomplete body read: {} / {} bytes",
-              filled, content_length);
+        error!(
+            "Incomplete body read: {} / {} bytes",
+            filled, content_length
+        );
         conn.initiate_response(400, Some("Failed to parse body"), &[])
             .await?;
         return Ok(true);
@@ -207,15 +238,14 @@ where
     let (path, params) = {
         let raw = headers.path;
         let (path, params) = split_target(raw);
-        (
-            path,
-            params,
-        )
+        (path, params)
     };
 
     let method = headers.method;
-    debug!("Dispatching API request: {} {} body_len={}",
-           method, path, filled);
+    debug!(
+        "Dispatching API request: {} {} body_len={}",
+        method, path, filled
+    );
 
     // Snapshot the request headers so handlers can read them through
     // `ApiConnection` without introducing a connection-sized const generic.
